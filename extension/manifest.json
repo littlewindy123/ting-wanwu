@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "听万物",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "在抖音与哔哩哔哩之间搜视频、排队和断点续听。",
   "permissions": ["sidePanel", "scripting", "storage"],
   "host_permissions": ["https://www.douyin.com/*", "https://www.bilibili.com/*", "https://search.bilibili.com/*"],

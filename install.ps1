@@ -8,9 +8,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 if ($env:OS -ne 'Windows_NT') { throw 'Use the ZIP installation instructions on macOS/Linux.' }
-$version = '1.2.0'
-$revision = 'c58b41678b1bc5db53df2487147f8d8561a676ba'
-$expectedHash = '4C4D04B29F705C70F534DD8CFB9FB596493DA428E3543C3A82C6EDCBEAD6D009'
+$version = '1.3.0'
+$revision = 'v1.3.0'
+$expectedHash = 'EED3881F2ACA690584B889FBE9918E4BE9C17FF076778B7464DA35B46F06ADBD'
 $url = "https://raw.githubusercontent.com/littlewindy123/ting-wanwu/$revision/downloads/ting-wanwu-$($Browser.ToLowerInvariant())-$version.zip"
 $base = Join-Path $env:LOCALAPPDATA "TingWanwu\$Browser"
 $folder = Join-Path $base 'extension'

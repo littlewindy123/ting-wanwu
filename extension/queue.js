@@ -11,6 +11,16 @@ function queueItem(item) {
 
 const playerSites = ['https://www.douyin.com/*', 'https://www.bilibili.com/*'];
 const playbackRates = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 3];
+const durationChoices = ['不限', '不足1分', '1–5分', '5–20分', '20分以上'];
+function durationResults(items, page) {
+  const bucket = page?.duration || 0;
+  if (!bucket) return items;
+  return items.filter(item => {
+    if (!/^(?:\d+:)?\d+:\d{2}$/.test(item.lengthLabel || '')) return false;
+    const seconds = item.lengthLabel.split(':').reduce((total, n) => total * 60 + Number(n), 0);
+    return bucket === (seconds < 60 ? 1 : seconds < 300 ? 2 : seconds < 1200 ? 3 : 4);
+  });
+}
 function siteName(url) {
   return url?.startsWith('https://www.bilibili.com/') ? 'B站' : '抖音';
 }

@@ -26,6 +26,7 @@
     </div>
     <div class="search-options" hidden>
       <label class="filter"><input type="checkbox" role="switch" id="featured">只看抖音精选</label>
+      <button id="filters" type="button" hidden aria-controls="filterBox" aria-expanded="false">筛选</button>
       <span class="sort-caption">视频排序</span>
       <fieldset id="sort" aria-label="搜索结果排序">
         <label title="综合排序"><input type="radio" name="order" value="综合排序" aria-label="综合排序" checked><span>综合</span></label>
@@ -34,6 +35,7 @@
       </fieldset>
       <span class="channel-order">频道顺序</span>
     </div>
+    <div id="filterBox" hidden></div>
   </section>
   <section class="player" aria-label="播放器">
     <div class="cassette">
@@ -67,6 +69,9 @@
     <div><dt>转发</dt><dd id="shares">—</dd></div>
   </dl>
   <p id="status" role="status"></p>
+  <div id="challenge" hidden>抖音需要安全验证，已暂停搜索。
+    <button id="openChallenge">去搜索页验证</button><button id="checkChallenge">已验证，继续</button>
+  </div>
   <button id="openPlayer" type="button" hidden>前往视频播放页</button>
   <button id="resume" hidden></button>
   <div class="listhead"><div class="views"><button id="queueView" aria-pressed="true">待听 <small id="count"></small></button>

@@ -10,6 +10,39 @@ const library = [
 let items = live ? [] : library;
 let results = [];
 let resultsVisible = false;
+let searchPage;
+let filtersOpen = false;
+function renderFilters() {
+  $('filters').hidden = !searchPage;
+  $('filters').disabled = busy;
+  $('filters').setAttribute('aria-expanded', String(filtersOpen && !!searchPage));
+  const box = $('filterBox');
+  box.hidden = !searchPage || !filtersOpen;
+  if (box.hidden) return;
+  const groups = (searchPage.groups || []).filter(group => !group.name.includes('排序'));
+  if (!groups.some(group => group.name.includes('时长'))) groups.push({
+    local: true, name: '视频时长（已加载结果）', choices: durationChoices, selected: durationChoices[searchPage.duration || 0]
+  });
+  box.replaceChildren(...groups.map(group => {
+    const row = document.createElement('div');
+    const heading = document.createElement('strong');
+    heading.textContent = group.name;
+    row.append(heading);
+    for (const [i, choice] of group.choices.entries()) {
+      const button = document.createElement('button');
+      button.textContent = choice;
+      button.disabled = busy;
+      button.setAttribute('aria-pressed', String(choice === group.selected));
+      button.onclick = () => run(async () => {
+        resultsVisible = true;
+        await send(group.local ? 'durationFilter' : 'nativeFilter', { group: group.name, choice: group.local ? i : choice });
+        $('list').scrollTop = 0;
+      });
+      row.append(button);
+    }
+    return row;
+  }));
+}
 let platform = 'douyin';
 let feedbackUntil = 0;
 let historyEntries = [];
@@ -136,6 +169,7 @@ async function startDemo() {
 }
 
 function render() {
+  renderFilters();
   showTimeline();
   const track = external || items[index];
   if ($('title').textContent !== (track?.title || '等待选曲')) $('title').setAttribute('aria-expanded', 'false');
@@ -149,7 +183,8 @@ function render() {
   $('stopAfter').disabled = busy || !timeline?.duration;
   $('resume').disabled = busy;
   $('count').textContent = items.length;
-  $('resultCount').textContent = results.length;
+  const filtered = durationResults(results, searchPage);
+  $('resultCount').textContent = searchPage?.duration ? `${filtered.length}/${results.length}` : results.length;
   $('queueView').setAttribute('aria-pressed', String(!resultsVisible));
   $('resultsView').setAttribute('aria-pressed', String(resultsVisible));
   $('deckState').textContent = playing ? '正在播放' : track ? '待播放' : '请选择视频';
@@ -162,7 +197,7 @@ function render() {
   $('featured').disabled = busy;
   $('sort').disabled = busy || $('featured').checked;
   for (const button of $('platforms').children) button.disabled = busy;
-  const entries = resultsVisible ? results : items;
+  const entries = resultsVisible ? filtered : items;
   $('list').replaceChildren(...entries.map((item, i) => {
     const row = document.createElement(resultsVisible ? 'div' : 'button');
     row.className = resultsVisible ? 'item result' : 'item';
@@ -210,6 +245,26 @@ function render() {
     }
     return row;
   }));
+  if (searchPage) {
+    const more = document.createElement('button');
+    more.className = 'load-more';
+    more.disabled = busy || (searchPage.end && resultsVisible);
+    const grouped = searchPage.grouped && !searchPage.end;
+    more.textContent = grouped ? '按抖音筛选补充一批' :
+      resultsVisible ? searchPage.end ? '已显示全部结果' : '加载更多视频' : '继续找视频';
+    more.onclick = () => run(async () => {
+      const previous = new Set((resultsVisible ? filtered : items).map(item => item.url));
+      resultsVisible = true;
+      if (!searchPage.end) {
+        $('status').textContent = '正在加载更多视频…';
+        await send(grouped ? 'groupMore' : 'more');
+      }
+      render();
+      const offset = durationResults(results, searchPage).findIndex(item => !previous.has(item.url));
+      if (offset >= 0) $('list').children[offset]?.scrollIntoView({ block: 'nearest' });
+    });
+    $('list').append(more);
+  }
 }
 async function run(task) {
   if (busy) return;
@@ -224,16 +279,19 @@ async function send(action, args = {}) {
   if (!state || state.error) throw new Error(state?.error || '插件未响应，请重新打开听万物。');
   items = state.items.map(queueItem);
   results = (state.results || []).map(queueItem);
+  searchPage = state.searchPage;
+  if (!searchPage) filtersOpen = false;
   external = state.external;
   index = state.index;
   playing = !!state.playing;
-  if (state.timeline || !['search','filter','platform','enqueue'].includes(action)) timeline = state.timeline ? { ...state.timeline, tabId: state.playerTab } : null;
+  if (state.timeline || !['search','filter','platform','enqueue','more','groupMore','inspectFilters','nativeFilter','durationFilter'].includes(action)) timeline = state.timeline ? { ...state.timeline, tabId: state.playerTab } : null;
   showTimeline();
   $('openPlayer').hidden = !state.recovery;
+  $('challenge').hidden = !state.challenge || state.platform === 'bilibili';
   if (action !== 'state' || Date.now() >= feedbackUntil) {
     $('status').textContent = /^(已连接.+播放器|正在播放|已暂停)$/.test(state.message) ? '' : state.message;
   }
-  if (action === 'enqueue') feedbackUntil = Date.now() + 4000;
+  if (['enqueue','more','groupMore','nativeFilter','durationFilter','inspectFilters'].includes(action)) feedbackUntil = Date.now() + 4000;
   platform = state.platform || 'douyin';
   if (JSON.stringify(historyEntries) !== JSON.stringify(state.history)) {
     historyEntries = state.history || [];
@@ -283,6 +341,8 @@ async function select(i) {
   await send('select', { index: i });
 }
 $('openPlayer').onclick = () => run(() => send('open'));
+$('openChallenge').onclick = () => run(() => send('openChallenge'));
+$('checkChallenge').onclick = () => run(() => send('checkChallenge'));
 $('number').onclick = () => {
   resultsVisible = false;
   render();
@@ -327,6 +387,10 @@ render();
 
 // Playback can change in Douyin itself, including after Edge releases a delayed play request.
 if (live) {
+  $('filters').onclick = () => run(async () => {
+    filtersOpen = !filtersOpen;
+    if (filtersOpen) { resultsVisible = true; await send('inspectFilters'); }
+  });
   $('query').onfocus = $('query').onclick = () => { historyFilter = ''; historyOpen = true; showHistory(); };
   $('query').oninput = () => { historyFilter = $('query').value.trim(); historyOpen = true; showHistory(); };
   document.addEventListener('pointerdown', event => {
@@ -397,7 +461,7 @@ if (live) {
     if (busy || sampling || document.hidden) return;
     sampling = true;
     try {
-      const signature = () => JSON.stringify([index, playing, items, external, results]);
+      const signature = () => JSON.stringify([index, playing, items, external, results, searchPage]);
       const before = signature();
       const state = await send('state');
       if (state.level != null && document.activeElement !== $('volume')) showVolume(state.level);

@@ -13,16 +13,16 @@
 </p>
 
 <p align="center">
-  <img alt="版本 1.2.0" src="https://img.shields.io/badge/version-1.2.0-5C48A0?style=flat-square">
+  <img alt="版本 1.3.0" src="https://img.shields.io/badge/version-1.3.0-5C48A0?style=flat-square">
   <img alt="Chrome" src="https://img.shields.io/badge/Chrome-支持-26252D?style=flat-square&logo=googlechrome&logoColor=white">
   <img alt="Edge" src="https://img.shields.io/badge/Edge-支持-26252D?style=flat-square&logo=microsoftedge&logoColor=white">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-26252D?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/littlewindy123/ting-wanwu/v1.2.0/downloads/ting-wanwu-edge-1.2.0.zip"><strong>下载 Edge 版</strong></a>
+  <a href="https://raw.githubusercontent.com/littlewindy123/ting-wanwu/v1.3.0/downloads/ting-wanwu-edge-1.3.0.zip"><strong>下载 Edge 版</strong></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://raw.githubusercontent.com/littlewindy123/ting-wanwu/v1.2.0/downloads/ting-wanwu-chrome-1.2.0.zip"><strong>下载 Chrome 版</strong></a>
+  <a href="https://raw.githubusercontent.com/littlewindy123/ting-wanwu/v1.3.0/downloads/ting-wanwu-chrome-1.3.0.zip"><strong>下载 Chrome 版</strong></a>
 </p>
 
 <p align="center">
@@ -41,6 +41,7 @@
 - 开启连续播放，让当前视频结束后自动播放待听列表的下一条
 - 用「播完即停」只听完这一条，不被推荐流继续带走
 - 按综合、最新、高赞或播放量排序；抖音还可只看精选
+- 抖音普通视频搜索支持继续加载、去重，并可选择网页实际提供的发布时间、视频时长和搜索范围；网页不再追加时，可手动按更细的原生条件补充一批，不会改动待听队列。遇到安全验证时会暂停，等待手动处理。
 - 查看页面提供的点赞、评论、收藏和转发数据
 - 分开保存抖音与 B 站的最近搜索，可单条删除或一键清空
 
@@ -52,8 +53,8 @@
 
 | 浏览器 | 安装包 |
 | :--- | :--- |
-| **Microsoft Edge** | [下载 `ting-wanwu-edge-1.2.0.zip`](https://raw.githubusercontent.com/littlewindy123/ting-wanwu/v1.2.0/downloads/ting-wanwu-edge-1.2.0.zip) |
-| **Google Chrome** | [下载 `ting-wanwu-chrome-1.2.0.zip`](https://raw.githubusercontent.com/littlewindy123/ting-wanwu/v1.2.0/downloads/ting-wanwu-chrome-1.2.0.zip) |
+| **Microsoft Edge** | [下载 `ting-wanwu-edge-1.3.0.zip`](https://raw.githubusercontent.com/littlewindy123/ting-wanwu/v1.3.0/downloads/ting-wanwu-edge-1.3.0.zip) |
+| **Google Chrome** | [下载 `ting-wanwu-chrome-1.3.0.zip`](https://raw.githubusercontent.com/littlewindy123/ting-wanwu/v1.3.0/downloads/ting-wanwu-chrome-1.3.0.zip) |
 
 ### 2. 解压并加载
 
@@ -65,6 +66,8 @@
 
 选择**包含 `manifest.json` 的文件夹**。看到「听万物」后，从浏览器右上角的拼图菜单把它固定到工具栏。
 
+已经加载过旧版？将新版 ZIP 的内容解压到原扩展目录，再到管理页点「重新加载」即可，无需删除旧扩展。
+
 ### 3. 开始听
 
 打开一条抖音或 B 站视频，切到同一窗口的其他标签页，再点工具栏里的「听万物」。首次播放若被浏览器拦截，只需回视频页手动点一次播放。
@@ -74,7 +77,7 @@
 把下面整句话复制给 **Codex、豆包、Claude Code、Cursor**，或任何能操作电脑的 Agent：
 
 ```text
-请帮我在这台 Windows 电脑上安装「听万物」浏览器扩展：https://github.com/littlewindy123/ting-wanwu 。先问我要安装到 Edge 还是 Chrome，再阅读仓库 README 和 v1.2.0 的 install.ps1，使用官方一行安装方式完成安装。不要关闭我现有的浏览器窗口，不要读取、导出或上传任何登录凭据；如需浏览器确认，请让我操作。安装后把「听万物」固定到工具栏，并告诉我如何开始使用。如果自动加载受系统或组织策略限制，请准备好经过校验的扩展目录，再只告诉我剩余的最少手动步骤。
+请帮我在这台 Windows 电脑上安装「听万物」浏览器扩展：https://github.com/littlewindy123/ting-wanwu 。先问我要安装到 Edge 还是 Chrome，再阅读仓库 README 和 v1.3.0 的 install.ps1，使用官方一行安装方式完成安装。不要关闭我现有的浏览器窗口，不要读取、导出或上传任何登录凭据；如需浏览器确认，请让我操作。安装后把「听万物」固定到工具栏，并告诉我如何开始使用。如果自动加载受系统或组织策略限制，请准备好经过校验的扩展目录，再只告诉我剩余的最少手动步骤。
 ```
 
 > Agent 应该先确认目标浏览器，再执行安装；不需要你复制 PowerShell 命令。
@@ -89,13 +92,13 @@
 **Edge**
 
 ```powershell
-$p = Join-Path $env:TEMP 'ting-wanwu-v1.2.0.ps1'; Invoke-WebRequest -UseBasicParsing -ErrorAction Stop 'https://raw.githubusercontent.com/littlewindy123/ting-wanwu/v1.2.0/install.ps1' -OutFile $p; & $p -Browser Edge
+$p = Join-Path $env:TEMP 'ting-wanwu-v1.3.0.ps1'; Invoke-WebRequest -UseBasicParsing -ErrorAction Stop 'https://raw.githubusercontent.com/littlewindy123/ting-wanwu/v1.3.0/install.ps1' -OutFile $p; & $p -Browser Edge
 ```
 
 **Chrome**
 
 ```powershell
-$p = Join-Path $env:TEMP 'ting-wanwu-v1.2.0.ps1'; Invoke-WebRequest -UseBasicParsing -ErrorAction Stop 'https://raw.githubusercontent.com/littlewindy123/ting-wanwu/v1.2.0/install.ps1' -OutFile $p; & $p -Browser Chrome
+$p = Join-Path $env:TEMP 'ting-wanwu-v1.3.0.ps1'; Invoke-WebRequest -UseBasicParsing -ErrorAction Stop 'https://raw.githubusercontent.com/littlewindy123/ting-wanwu/v1.3.0/install.ps1' -OutFile $p; & $p -Browser Chrome
 ```
 
 没有交互桌面的 Agent 可以追加 `-PrepareOnly`，再把脚本输出的扩展目录交给用户加载。指定浏览器配置可追加 `-ProfileDirectory 'Profile 1'`。

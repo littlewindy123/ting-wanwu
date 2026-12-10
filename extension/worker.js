@@ -61,7 +61,7 @@ async function syncPlayback(session, windowId) {
   return state.timeline;
 }
 
-async function command({ action, windowId, term, index, volume, featured, sort, seek, auto, event, tabId, resultUrl, stopKey, platform, rate }) {
+async function command({ action, windowId, term, index, volume, featured, sort, seek, auto, event, tabId, resultUrl, stopKey, platform, rate, group, choice }) {
   const key = `window:${windowId}`;
   const session = (await chrome.storage.session.get(key))[key] || {
     items: [], index: -1, term: '', message: '选择平台，搜索想听的视频。'
@@ -73,6 +73,38 @@ async function command({ action, windowId, term, index, volume, featured, sort, 
   if (session.volume == null && Number.isInteger(preferredVolume)) session.volume = preferredVolume;
   let timeline;
   try {
+    let afterVerification = false;
+    const blocked = session.challenge;
+    if (blocked && action === 'platform' && platform === 'douyin') {
+      session.platform = 'douyin';
+      session.searchTab = blocked.tabId;
+      session.results = [];
+      session.searchPage = null;
+      throw new Error('请先在抖音搜索页完成安全验证。');
+    }
+    if (action === 'openChallenge' || action === 'checkChallenge') {
+      if (!blocked) throw new Error('当前没有待处理的验证。');
+      const tab = await chrome.tabs.get(blocked.tabId).catch(() => null);
+      if (!tab || tab.windowId !== windowId || !tab.url?.startsWith('https://www.douyin.com/')) {
+        delete session.challenge;
+        throw new Error('原搜索页已关闭或离开抖音，请重新搜索。');
+      }
+      if (action === 'openChallenge') {
+        await chrome.tabs.update(tab.id, { active: true });
+      } else {
+        const [frame] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: readResults });
+        if (frame.result.verify) throw new Error('请先在抖音搜索页完成安全验证。');
+        delete session.challenge;
+        if (!session.searchPage) {
+          action = 'search';
+          term = blocked.term;
+          sort = blocked.sort;
+          afterVerification = true;
+        } else session.message = '验证页已关闭，可以继续加载或筛选。';
+      }
+    } else if (blocked && ['search','filter','more','groupMore','inspectFilters','nativeFilter'].includes(action) && session.platform !== 'bilibili') {
+      throw new Error('请先在抖音搜索页完成安全验证。');
+    }
     let resumeTime;
     if (action === 'rate') {
       if (!playbackRates.includes(rate)) throw new Error('不支持这个播放速度。');
@@ -123,7 +155,7 @@ async function command({ action, windowId, term, index, volume, featured, sort, 
       const item = session.results?.find(r => r.url === resultUrl);
       if (!item) throw new Error('搜索结果已更新，请重新选择。');
       if (action === 'playResult' && !session.items.length) {
-        session.items = session.results.slice();
+        session.items = durationResults(session.results, session.searchPage).slice();
         index = session.items.findIndex(r => r.url === resultUrl);
       } else if (action === 'playResult' && [session.items[session.index]?.url, session.items[session.index]?.sourceUrl].includes(resultUrl)) {
         index = session.index;
@@ -177,7 +209,14 @@ async function command({ action, windowId, term, index, volume, featured, sort, 
           session.level = volume;
         }
       }
+    } else if (['more','groupMore','inspectFilters','nativeFilter'].includes(action)) {
+      await updateSearchResults(action, session, windowId, group, choice);
+    } else if (action === 'durationFilter') {
+      if (!session.searchPage || !Number.isInteger(choice) || !durationChoices[choice]) throw new Error('请重新搜索后选择时长。');
+      session.searchPage.duration = choice;
+      session.message = '已按时长筛选当前加载的视频。';
     } else if (action === 'search' || action === 'filter' || action === 'platform') {
+      session.searchPage = null;
       if (action === 'platform') {
         Object.assign(session, { platform: platform === 'bilibili' ? platform : 'douyin', featured: false, results: [], sort: '综合排序', term });
       } else if (action === 'filter') {
@@ -185,7 +224,7 @@ async function command({ action, windowId, term, index, volume, featured, sort, 
       }
       const requestedOrder = ['综合排序', '最新发布', session.platform === 'bilibili' ? '最多播放' : '最多点赞'].includes(sort) ? sort : '综合排序';
       if (session.featured || term) {
-        session.results = await searchVideos(term, session, windowId, requestedOrder);
+        session.results = await searchVideos(term, session, windowId, requestedOrder, afterVerification);
         session.sort = requestedOrder;
         session.term = term;
         if (term && !session.privateWindow) {
@@ -193,7 +232,7 @@ async function command({ action, windowId, term, index, volume, featured, sort, 
         }
         session.message = session.results.length ? '选择立即播放，或排到下一条。' : '没有匹配的视频，试试其他关键词。';
       } else session.message = '输入关键词搜索视频。';
-    } else if (action !== 'rate' && (session.external || (session.items.length && (session.index >= 0 || action === 'select')))) {
+    } else if (['select','play','pause','open','seek'].includes(action) && (session.external || (session.items.length && (session.index >= 0 || action === 'select')))) {
       let tab = (await chrome.tabs.query({ windowId, url: playerSites })).find(t => t.id === session.playerTab);
       if (!tab && action === 'select' && session.items[index]) {
         tab = await chrome.tabs.create({ windowId, url: session.items[index].url, active: false });
@@ -246,6 +285,9 @@ async function command({ action, windowId, term, index, volume, featured, sort, 
       }
     }
   } catch (error) {
+    if (error.message === '请先在抖音搜索页完成安全验证。' && !session.challenge) {
+      session.challenge = { tabId: session.searchTab, term: term ?? session.term, sort: sort || session.sort || '综合排序' };
+    }
     session.message = error.message;
     if (action === 'select' || action === 'play') session.recovery = true;
     if (['select','play','pause','resume'].includes(action)) session.playing = false;
