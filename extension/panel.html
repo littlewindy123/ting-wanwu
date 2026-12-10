@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>听万物</title>
+<link rel="stylesheet" href="panel.css">
+<main>
+  <header>
+    <div class="brand">
+      <img class="logo" src="icons/48.png" alt="">
+      <h1>听万物</h1>
+    </div>
+    <span id="mode">本地试听</span>
+    <div id="platforms" aria-label="搜索平台" role="group" hidden>
+      <button data-platform="douyin" aria-pressed="true">抖音</button><button data-platform="bilibili" aria-pressed="false">B站</button>
+    </div>
+  </header>
+  <section class="search-box" aria-label="视频搜索与筛选">
+    <form>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg>
+      <input id="query" aria-label="搜索视频" type="search" placeholder="今天想听什么？" maxlength="100"><button>搜索</button>
+    </form>
+    <div id="history" hidden>
+      <div class="history-head"><strong>最近搜索</strong><button type="button" id="clearHistory">清空</button></div>
+      <div id="historyEntries"></div>
+    </div>
+    <div class="search-options" hidden>
+      <label class="filter"><input type="checkbox" role="switch" id="featured">只看抖音精选</label>
+      <span class="sort-caption">视频排序</span>
+      <fieldset id="sort" aria-label="搜索结果排序">
+        <label title="综合排序"><input type="radio" name="order" value="综合排序" aria-label="综合排序" checked><span>综合</span></label>
+        <label title="最新发布"><input type="radio" name="order" value="最新发布" aria-label="最新发布"><span>最新</span></label>
+        <label title="最多点赞"><input type="radio" name="order" value="最多点赞" aria-label="最多点赞"><span>高赞</span></label>
+      </fieldset>
+      <span class="channel-order">频道顺序</span>
+    </div>
+  </section>
+  <section class="player" aria-label="播放器">
+    <div class="cassette">
+      <div class="label">
+        <div class="cap"><span id="deckState">准备播放</span><span id="source"></span>
+          <button id="stopAfter" aria-pressed="false" title="播完这条就停" hidden>播完即停</button>
+          <button id="number" title="定位当前条目" aria-label="定位当前条目" disabled>—</button></div>
+        <h2><button id="title" type="button" aria-expanded="false">等待选曲</button></h2>
+      </div>
+    </div>
+    <div class="timeline" hidden>
+      <input id="progress" type="range" min="0" max="1" step="any" value="0" aria-label="播放进度" disabled>
+      <div><span id="elapsed">0:00</span><span id="duration">--:--</span></div>
+    </div>
+    <div class="controls">
+      <button id="prev" aria-label="上一条" title="上一条"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zm14 0L9 12l10 7z"/></svg></button>
+      <button id="play" aria-label="播放"><svg viewBox="0 0 24 24"><path class="play-icon" d="M7 4.5v15l13-7.5z"/><path class="pause-icon" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+      <button id="next" aria-label="下一条" title="下一条"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM5 5v14l10-7z"/></svg></button>
+      <button id="rate" type="button" hidden aria-label="播放倍速，当前 1 倍" aria-controls="rates" aria-expanded="false" title="播放倍速">1×</button>
+    </div>
+    <label class="volume" for="volume"><span>音量</span>
+      <input id="volume" type="range" min="0" max="100" step="1" value="10">
+      <output id="level" for="volume">10%</output>
+    </label>
+    <div id="rates" role="group" aria-label="选择播放倍速" hidden></div>
+  </section>
+  <dl class="stats" id="stats" aria-label="当前视频互动数据" hidden>
+    <div><dt>点赞</dt><dd id="likes">—</dd></div>
+    <div><dt>评论</dt><dd id="comments">—</dd></div>
+    <div><dt>收藏</dt><dd id="saves">—</dd></div>
+    <div><dt>转发</dt><dd id="shares">—</dd></div>
+  </dl>
+  <p id="status" role="status"></p>
+  <button id="openPlayer" type="button" hidden>前往视频播放页</button>
+  <button id="resume" hidden></button>
+  <div class="listhead"><div class="views"><button id="queueView" aria-pressed="true">待听 <small id="count"></small></button>
+    <button id="resultsView" aria-pressed="false">搜索结果 <small id="resultCount"></small></button></div>
+    <label class="filter auto" hidden><input type="checkbox" role="switch" id="auto">连续播放</label>
+  </div>
+  <div id="list"></div>
+</main>
+<script src="queue.js"></script><script src="panel.js"></script>
+</html>

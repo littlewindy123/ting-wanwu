@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "听万物",
+  "version": "1.2.0",
+  "description": "在抖音与哔哩哔哩之间搜视频、排队和断点续听。",
+  "permissions": ["sidePanel", "scripting", "storage"],
+  "host_permissions": ["https://www.douyin.com/*", "https://www.bilibili.com/*", "https://search.bilibili.com/*"],
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_title": "打开听万物", "default_popup": "panel.html?popup" },
+  "side_panel": { "default_path": "panel.html" },
+  "background": { "service_worker": "worker.js" }
+}
