@@ -69,10 +69,18 @@
 
 打开一条抖音或 B 站视频，切到同一窗口的其他标签页，再点工具栏里的「听万物」。首次播放若被浏览器拦截，只需回视频页手动点一次播放。
 
-## 让 Agent 一行安装
+## 发给 Agent，让它帮你装
+
+把下面整句话复制给 **Codex、豆包、Claude Code、Cursor**，或任何能操作电脑的 Agent：
+
+```text
+请帮我在这台 Windows 电脑上安装「听万物」浏览器扩展：https://github.com/littlewindy123/ting-wanwu 。先问我要安装到 Edge 还是 Chrome，再阅读仓库 README 和 v1.2.0 的 install.ps1，使用官方一行安装方式完成安装。不要关闭我现有的浏览器窗口，不要读取、导出或上传任何登录凭据；如需浏览器确认，请让我操作。安装后把「听万物」固定到工具栏，并告诉我如何开始使用。如果自动加载受系统或组织策略限制，请准备好经过校验的扩展目录，再只告诉我剩余的最少手动步骤。
+```
+
+> Agent 应该先确认目标浏览器，再执行安装；不需要你复制 PowerShell 命令。
 
 <details>
-<summary><strong>展开 Windows PowerShell 安装命令</strong></summary>
+<summary><strong>给 Agent 开发者：查看实际 PowerShell 命令与退出码</strong></summary>
 
 <br>
 
